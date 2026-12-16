@@ -44,20 +44,21 @@
 
 ## 5. 作品入库与验收清单
 
-每个新纸模放在独立目录 `models/<slug>/`，**只保留以下 4 个文件**：
+每个新纸模放在独立目录 `models/<slug>/`，**只保留以下 5 个文件**（同一份 `gen.py` 生成中英两版 A4 PDF，保证单份图纸版面舒朗、无双语拥挤）：
 
 ```text
 models/<slug>/
-  gen.py             # 参数化 A4 矢量图纸生成脚本（核心尺寸参数集中在文件顶部）
+  gen.py             # 参数化 A4 矢量图纸生成脚本（支持 --pdf 同时输出中英两版）
   render_preview.py  # 纯代码 3D 白模预览图生成脚本
-  <slug>.pdf         # 最终可打印 A4 PDF（以 slug 命名，方便下载即辨认）
+  <slug>.pdf         # 中文版 A4 可打印 PDF
+  <slug>-en.pdf      # 英文版 A4 可打印 PDF
   preview.webp       # 1200×900 3D 组装白模预览图
 ```
 
 **严禁提交入库**：手机原始参考照、中间 HTML（`build/`）、单页展开图 PNG。
 
 ### 验收步骤
-1. 运行 `python3 models/<slug>/gen.py` 生成 HTML，经无头 Chromium 编译为 `models/<slug>/<slug>.pdf`，渲染各页图片逐页目检（无文字重叠、无裁切、满幅居中）。
+1. 运行 `python3 models/<slug>/gen.py --pdf` 同时编译中英两版 PDF（`<slug>.pdf` 与 `<slug>-en.pdf`），渲染各页图片逐页目检（无文字重叠、无裁切、满幅居中）。
 2. 运行 `python3 models/<slug>/render_preview.py` 生成 `models/<slug>/preview.webp`，目检构图与留白。
 3. 在根目录 `data.json` 登记该作品的中英文标题、简介、页数、成品尺寸与更新日期。
 4. 运行 `python3 scripts/build_site.py` 重新生成 `index.html` 与 `sitemap.xml`，验证无断链后提交推送。

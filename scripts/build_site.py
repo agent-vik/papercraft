@@ -51,15 +51,20 @@ def load_models() -> list[dict]:
         slug = m.get("slug")
         if not slug:
             raise SystemExit(f"Model entry missing slug: {m!r}")
-        pdf_path = MODELS_DIR / slug / f"{slug}.pdf"
+        pdf_zh_path = MODELS_DIR / slug / f"{slug}.pdf"
+        pdf_en_path = MODELS_DIR / slug / f"{slug}-en.pdf"
         preview_path = MODELS_DIR / slug / "preview.webp"
-        if not pdf_path.exists():
-            raise SystemExit(f"Missing PDF for {slug}: {pdf_path}")
+        if not pdf_zh_path.exists():
+            raise SystemExit(f"Missing ZH PDF for {slug}: {pdf_zh_path}")
+        if not pdf_en_path.exists():
+            raise SystemExit(f"Missing EN PDF for {slug}: {pdf_en_path}")
         if not preview_path.exists():
             raise SystemExit(f"Missing preview for {slug}: {preview_path}")
-        m["_pdf_rel"] = f"./models/{slug}/{slug}.pdf"
+        m["_pdf_zh_rel"] = f"./models/{slug}/{slug}.pdf"
+        m["_pdf_en_rel"] = f"./models/{slug}/{slug}-en.pdf"
         m["_preview_rel"] = f"./models/{slug}/preview.webp"
-        m["_pdf_kb"] = max(1, round(pdf_path.stat().st_size / 1024))
+        m["_pdf_zh_kb"] = max(1, round(pdf_zh_path.stat().st_size / 1024))
+        m["_pdf_en_kb"] = max(1, round(pdf_en_path.stat().st_size / 1024))
     return models
 
 
@@ -94,9 +99,11 @@ def render_card(m: dict) -> str:
     pages = int(m["pages"])
     pages_zh = f"{pages} 页 A4"
     pages_en = f"{pages} A4 {'page' if pages == 1 else 'pages'}"
-    pdf_rel = html.escape(m["_pdf_rel"])
+    pdf_zh_rel = html.escape(m["_pdf_zh_rel"])
+    pdf_en_rel = html.escape(m["_pdf_en_rel"])
     preview_rel = html.escape(m["_preview_rel"])
-    pdf_kb = m["_pdf_kb"]
+    pdf_zh_kb = m["_pdf_zh_kb"]
+    pdf_en_kb = m["_pdf_en_kb"]
 
     return f"""            <article class="model-card">
                 <button
@@ -129,16 +136,24 @@ def render_card(m: dict) -> str:
                         <span class="meta-chip" data-lang="en" hidden>{pages_en}</span>
                         <span class="meta-chip" data-lang="zh">{size_zh}</span>
                         <span class="meta-chip" data-lang="en" hidden>{size_en}</span>
-                        <span class="meta-chip">PDF · {pdf_kb} KB</span>
+                        <span class="meta-chip" data-lang="zh">PDF · {pdf_zh_kb} KB</span>
+                        <span class="meta-chip" data-lang="en" hidden>PDF · {pdf_en_kb} KB</span>
                     </div>
-                    <a class="download-btn" href="{pdf_rel}" download="{slug}.pdf" data-slug="{slug}">
+                    <a class="download-btn" data-lang="zh" href="{pdf_zh_rel}" download="{slug}.pdf" data-slug="{slug}-zh">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="7 10 12 15 17 10"></polyline>
                             <line x1="12" y1="15" x2="12" y2="3"></line>
                         </svg>
-                        <span data-lang="zh">下载 A4 PDF</span>
-                        <span data-lang="en" hidden>Download A4 PDF</span>
+                        <span>下载 A4 PDF</span>
+                    </a>
+                    <a class="download-btn" data-lang="en" hidden href="{pdf_en_rel}" download="{slug}-en.pdf" data-slug="{slug}-en">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Download A4 PDF</span>
                     </a>
                 </div>
             </article>"""
