@@ -1,19 +1,18 @@
 """Generate bilingual A4 vector papercraft templates for christmas-tree.
 
-Outputs:
-- build/document_zh.html -> christmas-tree.pdf
-- build/document_en.html -> christmas-tree-en.pdf
-
-Run with `--pdf` to compile both PDFs via headless Chromium (Playwright).
+Uses shared A4 shell and dual-language PDF pipeline from spec/kit.py.
+Run with `--pdf` to compile both christmas-tree.pdf and christmas-tree-en.pdf.
 """
 
 import math
 import sys
 from pathlib import Path
 
-# A4 dimensions in mm: 210 x 297
-# @page margin: 8mm -> usable box: 194mm x 281mm
-W, H = 194.0, 281.0
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from spec.kit import build_bilingual_templates
 
 # --- PAGE 1: CONE SECTOR + 2x STAR TOPPER ---
 # L = 172.0 mm, theta = 100 deg (half-angle alpha = 50 deg)
@@ -25,11 +24,11 @@ alpha = math.radians(theta_deg / 2.0)
 
 ax, ay = 10.0, 147.0  # apex
 ux = ax + L * math.cos(alpha)
-uy = ay - L * math.sin(alpha)  # ~15.24 mm
+uy = ay - L * math.sin(alpha)
 lx = ax + L * math.cos(alpha)
-ly = ay + L * math.sin(alpha)  # ~278.76 mm
+ly = ay + L * math.sin(alpha)
 
-# Glue tab along upper straight edge (outward normal: (-sin(alpha), -cos(alpha)))
+# Glue tab along upper straight edge
 tab_w = 11.0
 chamfer_start = 22.0
 chamfer_end = 20.0
@@ -104,7 +103,6 @@ dots_svg = "\n".join(
 
 TEXTS = {
     "zh": {
-        "html_lang": "zh-Hans",
         "p1_title": "简易圣诞树剪纸模板 · 第 1 页（共 2 页）",
         "p1_sub": "100% 原比例 A4 打印 · 实线剪裁 · 虚线折弯",
         "glue_tab": "涂胶粘贴区（向内折）",
@@ -138,7 +136,6 @@ TEXTS = {
         "footer": "提示：建议用 120g–160g 卡纸打印（普通 A4 纸也可）；打印缩放请选择“实际大小 / 100%”。",
     },
     "en": {
-        "html_lang": "en",
         "p1_title": "Spiral Christmas Tree · Page 1 of 2",
         "p1_sub": "Print A4 at 100% Actual Size · Solid = Cut · Dashed = Fold",
         "glue_tab": "Glue Tab (Fold Inward)",
@@ -174,61 +171,20 @@ TEXTS = {
 }
 
 
-def render_html(lang: str) -> str:
+def render_sheets(lang: str) -> list[str]:
     t = TEXTS[lang]
     p1_tx = t["p1_box_x"] + 3.8
     p2_tx = t["p2_box_x"] + 3.5
-    return f"""<!DOCTYPE html>
-<html lang="{t['html_lang']}">
-<head>
-  <meta charset="utf-8">
-  <style>
-    @page {{
-      size: A4 portrait;
-      margin: 8mm;
-      background: #ffffff;
-    }}
-    *, *::before, *::after {{ box-sizing: border-box; }}
-    html, body {{
-      margin: 0;
-      padding: 0;
-      background: #ffffff;
-      font-family: 'Noto Sans CJK SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      color: #1f2937;
-    }}
-    .sheet {{
-      width: 194mm;
-      height: 281mm;
-      position: relative;
-      overflow: hidden;
-      page-break-after: always;
-      break-after: page;
-    }}
-    .sheet:last-child {{
-      page-break-after: auto;
-      break-after: auto;
-    }}
-    svg {{
-      display: block;
-      width: 194mm;
-      height: 281mm;
-    }}
-  </style>
-</head>
-<body>
-  <!-- PAGE 1: Cone Body + Double-Sided Star Topper -->
-  <div class="sheet">
-    <svg viewBox="0 0 194 281" xmlns="http://www.w3.org/2000/svg">
+
+    page1 = f"""    <svg viewBox="0 0 194 281" xmlns="http://www.w3.org/2000/svg">
       <text x="192" y="5.5" text-anchor="end" font-size="5.0" font-weight="700" fill="#166534">{t['p1_title']}</text>
       <text x="192" y="11.0" text-anchor="end" font-size="3.8" fill="#4b5563">{t['p1_sub']}</text>
 
-      <!-- Glue tab on upper straight edge -->
       <path d="M {t0x:.2f},{t0y:.2f} L {t1x:.2f},{t1y:.2f} L {t2x:.2f},{t2y:.2f} L {t3x:.2f},{t3y:.2f}"
             fill="#f0fdf4" stroke="#1f2937" stroke-width="0.6" stroke-linejoin="round"/>
       <text x="{tab_mx:.2f}" y="{tab_my + 1.2:.2f}" text-anchor="middle" font-size="3.8" fill="#15803d" font-weight="600"
             transform="rotate(-50 {tab_mx:.2f} {tab_my:.2f})">{t['glue_tab']}</text>
 
-      <!-- Main Cone Sector -->
       <path d="M {ax:.2f},{ay:.2f} L {ux:.2f},{uy:.2f} A {L:.2f},{L:.2f} 0 0,1 {lx:.2f},{ly:.2f} Z"
             fill="#ffffff" stroke="#111827" stroke-width="0.75" stroke-linejoin="round"/>
       <line x1="{t0x:.2f}" y1="{t0y:.2f}" x2="{t3x:.2f}" y2="{t3y:.2f}"
@@ -238,32 +194,26 @@ def render_html(lang: str) -> str:
       <text x="102" y="148" text-anchor="middle" font-size="3.8" fill="#4b5563">{t['cone_spec']}</text>
       <text x="102" y="155" text-anchor="middle" font-size="3.7" fill="#6b7280">{t['cone_hint']}</text>
 
-      <!-- Star Topper 1 -->
       <path d="{star1_d}" fill="#fefce8" stroke="#111827" stroke-width="0.7" stroke-linejoin="round"/>
       <line x1="{star1_fold[0]:.2f}" y1="{star1_fold[1]:.2f}" x2="{star1_fold[2]:.2f}" y2="{star1_fold[3]:.2f}"
             stroke="#b45309" stroke-width="0.45" stroke-dasharray="1.8,1.5"/>
       <text x="34" y="36" text-anchor="middle" font-size="3.8" font-weight="700" fill="#b45309">{t['star_a']}</text>
       <text x="34" y="73" text-anchor="middle" font-size="3.6" fill="#6b7280">{t['star_a_hint']}</text>
 
-      <!-- Star Topper 2 -->
       <path d="{star2_d}" fill="#fefce8" stroke="#111827" stroke-width="0.7" stroke-linejoin="round"/>
       <line x1="{star2_fold[0]:.2f}" y1="{star2_fold[1]:.2f}" x2="{star2_fold[2]:.2f}" y2="{star2_fold[3]:.2f}"
             stroke="#b45309" stroke-width="0.45" stroke-dasharray="1.8,1.5"/>
       <text x="34" y="238" text-anchor="middle" font-size="3.8" font-weight="700" fill="#b45309">{t['star_b']}</text>
       <text x="34" y="275" text-anchor="middle" font-size="3.6" fill="#6b7280">{t['star_b_hint']}</text>
 
-      <!-- Bottom-right tips box -->
       <rect x="{t['p1_box_x']}" y="242" width="{t['p1_box_w']}" height="36" rx="2.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.45"/>
       <text x="{p1_tx}" y="249.5" font-size="4.0" font-weight="700" fill="#1e293b">{t['p1_box_title']}</text>
       <text x="{p1_tx}" y="256.5" font-size="3.6" fill="#475569">{t['p1_tip1']}</text>
       <text x="{p1_tx}" y="263.5" font-size="3.6" fill="#475569">{t['p1_tip2']}</text>
       <text x="{p1_tx}" y="270.5" font-size="3.6" fill="#475569">{t['p1_tip3']}</text>
-    </svg>
-  </div>
+    </svg>"""
 
-  <!-- PAGE 2: Archimedes Spiral + Ornaments -->
-  <div class="sheet">
-    <svg viewBox="0 0 194 281" xmlns="http://www.w3.org/2000/svg">
+    page2 = f"""    <svg viewBox="0 0 194 281" xmlns="http://www.w3.org/2000/svg">
       <text x="2" y="5.5" font-size="5.0" font-weight="700" fill="#166534">{t['p2_title']}</text>
       <text x="192" y="5.5" text-anchor="end" font-size="3.8" fill="#4b5563">{t['p2_spec']}</text>
 
@@ -281,7 +231,6 @@ def render_html(lang: str) -> str:
       <line x1="{scx:.2f}" y1="{scy - 5.5:.2f}" x2="{scx:.2f}" y2="{scy + 5.5:.2f}" stroke="#dc2626" stroke-width="0.55" stroke-dasharray="1.5,1.2"/>
       <text x="{scx:.2f}" y="{scy - 7.5:.2f}" text-anchor="middle" font-size="3.3" fill="#dc2626">{t['cross_slit']}</text>
 
-      <!-- Bonus Printable Ornaments & Assembly Guide -->
       <line x1="2" y1="204" x2="192" y2="204" stroke="#e2e8f0" stroke-width="0.45"/>
       <text x="2" y="211.5" font-size="4.3" font-weight="700" fill="#1e293b">{t['ornaments_title']}</text>
 
@@ -312,7 +261,6 @@ def render_html(lang: str) -> str:
         <path d="M 0,-11 C -6,-18 -10,-12 0,-11 C 10,-12 6,-18 0,-11" fill="none" stroke="#111827" stroke-width="0.6"/>
       </g>
 
-      <!-- Assembly Steps Card -->
       <rect x="{t['p2_box_x']}" y="216" width="{t['p2_box_w']}" height="52" rx="2.5" fill="#f0fdf4" stroke="#86efac" stroke-width="0.45"/>
       <text x="{p2_tx}" y="223.5" font-size="4.0" font-weight="700" fill="#166534">{t['p2_box_title']}</text>
       <text x="{p2_tx}" y="231" font-size="3.6" fill="#1f2937">{t['p2_s1']}</text>
@@ -322,44 +270,14 @@ def render_html(lang: str) -> str:
       <text x="{p2_tx}" y="261" font-size="3.6" fill="#1f2937">{t['p2_s5']}</text>
 
       <text x="2" y="278" font-size="3.6" fill="#6b7280">{t['footer']}</text>
-    </svg>
-  </div>
-</body>
-</html>
-"""
+    </svg>"""
 
-
-def main() -> None:
-    model_dir = Path(__file__).resolve().parent
-    build_dir = model_dir / "build"
-    build_dir.mkdir(parents=True, exist_ok=True)
-    slug = model_dir.name
-
-    outputs = []
-    for lang in ("zh", "en"):
-        html_path = build_dir / f"document_{lang}.html"
-        html_path.write_text(render_html(lang), encoding="utf-8")
-        pdf_name = f"{slug}.pdf" if lang == "zh" else f"{slug}-en.pdf"
-        outputs.append((lang, html_path, model_dir / pdf_name))
-        print(f"Wrote {html_path} ({html_path.stat().st_size} bytes)")
-
-    if "--pdf" in sys.argv:
-        from playwright.sync_api import sync_playwright
-
-        with sync_playwright() as p:
-            browser = p.chromium.launch(executable_path="/usr/bin/chromium", headless=True)
-            page = browser.new_page()
-            for lang, html_path, pdf_path in outputs:
-                page.set_content(html_path.read_text(encoding="utf-8"), wait_until="load")
-                page.pdf(
-                    path=str(pdf_path),
-                    format="A4",
-                    print_background=True,
-                    prefer_css_page_size=True,
-                )
-                print(f"Compiled {pdf_path.name} ({pdf_path.stat().st_size} bytes)")
-            browser.close()
+    return [page1, page2]
 
 
 if __name__ == "__main__":
-    main()
+    build_bilingual_templates(
+        Path(__file__).resolve().parent,
+        render_sheets,
+        compile_pdf="--pdf" in sys.argv,
+    )

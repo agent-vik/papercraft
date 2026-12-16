@@ -6,7 +6,7 @@ Parametric A4 papercraft templates — print, cut, fold, glue, and color by hand
 
 ## Structure
 
-- `spec/GUIDE.md` — A4 millimeter-scale geometry, line-style, and 3D white-model preview specification.
+- `spec/GUIDE.md` & `spec/kit.py` — A4 millimeter-scale geometry, line-style, 3D white-model preview specification, and shared bilingual A4 PDF compiler.
 - `models/<slug>/` — Each papercraft model with its parametric Python source (`gen.py`, `render_preview.py`), bilingual printable A4 PDFs (`<slug>.pdf` & `<slug>-en.pdf`), and 3D unpainted preview (`preview.webp`).
 - `index.html` — Single-page bilingual gallery with lightbox preview and direct PDF download, built from `data.json` via `scripts/build_site.py`.
 

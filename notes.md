@@ -38,6 +38,7 @@ papercraft/
   index.html                  # 单页双语列表门户（build_site.py 生成）
   spec/
     GUIDE.md                  # 公共制作规范（Skill 等价物）
+    kit.py                    # 公共 A4 纸张壳与中英双语 PDF 编译底座
   models/<slug>/              # 参数化源码 + 成品 PDF + 3D 白模预览图
   assets/                     # style.css, main.js, analytics.js
   scripts/
