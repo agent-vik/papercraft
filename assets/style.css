@@ -5,37 +5,37 @@
  */
 
 :root {
-    --color-primary: #B85D3B;
-    --color-primary-hover: #9E4B2D;
-    --color-primary-soft: rgba(184, 93, 59, 0.11);
-    --color-text: #2F2E2B;
-    --color-text-secondary: #5B5852;
-    --color-text-muted: #86827A;
-    --color-text-heading: #1F1E1C;
-    --color-background: #F7F6F2;
-    --color-card-background: #FFFFFF;
-    --color-preview-bg: #F3F2ED;
-    --color-card-shadow: rgba(31, 30, 28, 0.06);
-    --color-card-shadow-hover: rgba(31, 30, 28, 0.12);
-    --color-border: rgba(31, 30, 28, 0.08);
-    --color-chip-bg: #F1EFE9;
+    --color-primary: #2A9D8F;
+    --color-primary-hover: #219789;
+    --color-primary-soft: rgba(42, 157, 143, 0.12);
+    --color-text: #333;
+    --color-text-secondary: #555;
+    --color-text-muted: #7f8c8d;
+    --color-text-heading: #2c3e50;
+    --color-background: #f5f5fa;
+    --color-card-background: #ffffff;
+    --color-preview-bg: #f3f2ed;
+    --color-card-shadow: rgba(0, 0, 0, 0.08);
+    --color-card-shadow-hover: rgba(0, 0, 0, 0.12);
+    --color-border: rgba(0, 0, 0, 0.08);
+    --color-chip-bg: #f0f2f5;
 }
 
 [data-theme="dark"] {
-    --color-primary: #D47A58;
-    --color-primary-hover: #E08C6C;
-    --color-primary-soft: rgba(212, 122, 88, 0.18);
-    --color-text: #D4D4D2;
-    --color-text-secondary: #A9A9A6;
-    --color-text-muted: #82827F;
-    --color-text-heading: #EFEFED;
-    --color-background: #18191A;
-    --color-card-background: #232426;
-    --color-preview-bg: #2C2D30;
-    --color-card-shadow: rgba(0, 0, 0, 0.25);
-    --color-card-shadow-hover: rgba(0, 0, 0, 0.42);
-    --color-border: rgba(255, 255, 255, 0.09);
-    --color-chip-bg: rgba(255, 255, 255, 0.07);
+    --color-primary: #2A9D8F;
+    --color-primary-hover: #34b3a4;
+    --color-primary-soft: rgba(42, 157, 143, 0.18);
+    --color-text: #d0d3d6;
+    --color-text-secondary: #b0b3b8;
+    --color-text-muted: #8a8d91;
+    --color-text-heading: #e0e0e0;
+    --color-background: #18191a;
+    --color-card-background: rgba(36, 37, 38, 0.72);
+    --color-preview-bg: #2c2d30;
+    --color-card-shadow: transparent;
+    --color-card-shadow-hover: transparent;
+    --color-border: rgba(255, 255, 255, 0.08);
+    --color-chip-bg: rgba(255, 255, 255, 0.06);
 }
 
 * {

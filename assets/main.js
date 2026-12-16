@@ -134,9 +134,7 @@
         if (!footer) return;
         footer.textContent = '';
 
-        const prefix = document.createTextNode(
-            currentLanguage === 'zh' ? '由 ' : 'Created by '
-        );
+        const prefix = document.createTextNode('Created by ');
         const authorLink = document.createElement('a');
         authorLink.href = siteData.parentSite || 'https://victor42.work/';
         authorLink.target = '_blank';
@@ -149,9 +147,9 @@
         vikLink.href = 'https://github.com/agent-vik/about-me';
         vikLink.target = '_blank';
         vikLink.rel = 'noopener noreferrer';
-        vikLink.textContent = 'Agent Vik';
+        vikLink.textContent = 'Vik';
 
-        const sep = document.createTextNode(' · ');
+        const sep = document.createTextNode(' | ');
 
         const codeLink = document.createElement('a');
         codeLink.href = siteData.github || 'https://github.com/agent-vik/papercraft';

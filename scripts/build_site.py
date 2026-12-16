@@ -205,7 +205,7 @@ def render_index(models: list[dict], ver: str) -> str:
     <meta name="twitter:description" content="{html.escape(DESCRIPTION['zh'])}">
     <meta name="twitter:image" content="{html.escape(first_preview)}">
 
-    <meta name="theme-color" content="#B85D3B">
+    <meta name="theme-color" content="#2A9D8F">
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
 
