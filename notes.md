@@ -26,13 +26,13 @@
 - **部署链路**：`git push main` → GitHub Pages（仓库 `agent-vik/papercraft`，`main` 分支根目录，`.nojekyll` 走纯文件发布，`CNAME=papercraft.victor42.work`）→ Cloudflare DNS 橙云代理。
 - **统计与验证**：
   - GA4（`G-14SGRFWENB`）通过 `assets/analytics.js` 以 `defer` 异步加载，仅在生产域名 `papercraft.victor42.work` 触发，记录 `page_view`、`language_change` 与 `pdf_download`。
-  - `ByteDanceVerify.html` 按域名独立签发，由本地侧按需补充。
+  - `ByteDanceVerify.html`：域名专属校验文件，位于仓库根目录。
 
 ## 4. 目录结构
 
 ```text
 papercraft/
-  .nojekyll, CNAME, LICENSE, README.md, notes.md
+  .nojekyll, ByteDanceVerify.html, CNAME, LICENSE, README.md, notes.md
   robots.txt, sitemap.xml, favicon.svg, requirements.txt
   data.json                   # 作品清单与排序（人工/Agent 维护）
   index.html                  # 单页双语列表门户（build_site.py 生成）
