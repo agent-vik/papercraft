@@ -1,0 +1,21 @@
+{
+  "models": [
+    {
+      "slug": "christmas-tree",
+      "title": {
+        "zh": "螺旋圣诞树",
+        "en": "Spiral Christmas Tree"
+      },
+      "summary": {
+        "zh": "圆锥树身配 5 圈阿基米德螺旋彩带与双面树顶星，附 4 枚可涂色小挂件。",
+        "en": "Conical tree body with a 5-turn Archimedes spiral ribbon, double-sided star topper, and 4 colorable ornaments."
+      },
+      "pages": 2,
+      "size": {
+        "zh": "高 16.5 cm · 底径 9.6 cm",
+        "en": "16.5 cm tall · 9.6 cm base"
+      },
+      "updated": "2026-12-16"
+    }
+  ]
+}
