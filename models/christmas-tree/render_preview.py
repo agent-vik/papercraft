@@ -1,9 +1,10 @@
 """Render 3D unpainted white-paper preview (preview.webp) for christmas-tree.
 
 Geometry mirrors gen.py exactly:
-- Cone: slant L=172.0 mm, sector angle theta=100 deg -> R_base=47.78 mm, H=165.23 mm
-- Spiral: 5 turns, pitch=15.6 mm, outer radius=92.0 mm
-- Star topper: r_outer=27.5 mm, r_inner=12.0 mm
+- Cone: slant L=160.0 mm, sector angle theta=130 deg -> R_base=57.78 mm, H=149.20 mm
+- Spiral: 5 turns, inner disc r_in=8.0 mm, pitch=12.5 mm, outer radius=70.5 mm
+  (Turns 1-4 hug the cone; Turn 5 rests neatly as a single base skirt ring)
+- Star topper: r_outer=23.0 mm, r_inner=10.2 mm
 """
 
 import math
@@ -16,9 +17,12 @@ W_OUT, H_OUT = 1200, 900
 SS = 2
 W, H = W_OUT * SS, H_OUT * SS
 
-R_BASE = 172.0 * 100.0 / 360.0  # 47.78 mm
-H_CONE = math.sqrt(172.0**2 - R_BASE**2)  # 165.23 mm
-PITCH = 15.6
+L_SLANT = 160.0
+THETA_DEG = 130.0
+R_BASE = L_SLANT * THETA_DEG / 360.0  # 57.78 mm
+H_CONE = math.sqrt(L_SLANT**2 - R_BASE**2)  # 149.20 mm
+R_IN = 8.0
+PITCH = 12.5
 TURNS = 5.0
 
 
@@ -31,8 +35,8 @@ def main() -> None:
         -math.cos(elev) * math.cos(azim),
         math.sin(elev),
     ])
-    cam_dist = 880.0
-    target = np.array([0.0, 0.0, 96.0])
+    cam_dist = 840.0
+    target = np.array([0.0, 0.0, 86.0])
     cam_pos = target + cam_dir * cam_dist
 
     forward = target - cam_pos
@@ -110,33 +114,34 @@ def main() -> None:
         1.1,
     ))
 
-    # 2. Draped 5-turn Archimedes spiral ribbon
+    # 2. Draped 5-turn Archimedes spiral ribbon (Turns 1-4 hug cone; Turn 5 forms base skirt)
     n_s = 540
     spiral_rgb = np.array([253.0, 252.0, 249.0])
     phi_max = TURNS * 2.0 * math.pi
-    z_start = H_CONE * 0.87
+    z_start = H_CONE * (1.0 - R_IN / R_BASE)  # ~128.5 mm where cone radius matches r_in=8mm
+    u_base = 0.80  # 4 of 5 turns wrap the cone; final 1 turn forms the skirt
 
     inner_pts, outer_pts = [], []
     for i in range(n_s + 1):
         u = i / n_s
         phi = u * phi_max
-        w_scale = min(1.0, 0.35 + 0.65 * (u / 0.05))
-        if u < 0.74:
-            t_drop = u / 0.74
-            z_in = z_start * (1.0 - t_drop**1.08) + 1.5
+        w_scale = min(1.0, 0.38 + 0.62 * (u / 0.04))
+        if u < u_base:
+            t_drop = u / u_base
+            z_in = z_start * (1.0 - t_drop**1.05) + 1.5
             cone_r_at_z = R_BASE * (1.0 - z_in / H_CONE)
-            r_inner = max(cone_r_at_z + 1.4, 6.2 + 1.5 * u)
-            tilt_drop = 4.0 * (1.0 - 0.55 * t_drop)
-            r_outer = r_inner + PITCH * 0.90 * w_scale
+            r_inner = max(cone_r_at_z + 1.2, R_IN)
+            tilt_drop = 3.5 * (1.0 - 0.55 * t_drop)
+            r_outer = r_inner + PITCH * 0.94 * w_scale
             z_out = max(0.8, z_in - tilt_drop)
         else:
-            t_flat = (u - 0.74) / 0.26
-            r_inner = R_BASE + 2.5 + t_flat * (PITCH * 1.12)
-            r_outer = r_inner + PITCH * 0.94
-            z_in = 1.6 * (1.0 - 0.5 * t_flat)
+            t_flat = (u - u_base) / (1.0 - u_base)
+            r_inner = R_BASE + 1.4 + t_flat * (PITCH * 0.08)
+            r_outer = r_inner + PITCH * 0.96
+            z_in = 1.5 * (1.0 - 0.45 * t_flat)
             z_out = 0.8
 
-        wave = 0.9 * math.sin(phi + 0.5) * (1.0 - 0.7 * max(0.0, (u - 0.74) / 0.26))
+        wave = 0.8 * math.sin(phi + 0.5) * (1.0 - 0.75 * max(0.0, (u - u_base) / (1.0 - u_base)))
         ang = phi + math.pi * 0.35
         pin = np.array([r_inner * math.cos(ang), r_inner * math.sin(ang), max(0.6, z_in + wave)])
         pout = np.array([r_outer * math.cos(ang), r_outer * math.sin(ang), max(0.5, z_out + wave * 0.8)])
@@ -155,8 +160,8 @@ def main() -> None:
     ]
 
     # 3. Upright 5-pointed star seated on cone tip
-    r_so, r_si = 27.5, 12.0
-    star_cy = H_CONE + r_si - 2.0
+    r_so, r_si = 23.0, 10.2
+    star_cy = H_CONE + r_si - 1.5
     star_ang_plane = math.radians(-16.0)
     ux_s = np.array([math.cos(star_ang_plane), math.sin(star_ang_plane), 0.0])
     uz_s = np.array([0.0, 0.0, 1.0])
@@ -192,12 +197,12 @@ def main() -> None:
     shadow_img = Image.new("L", (W, H), 0)
     sdraw = ImageDraw.Draw(shadow_img)
     c_g = project(np.array([[10.0, 6.0, 0.0]]))[0]
-    rx_g = project(np.array([[10.0 + 92.0, 6.0, 0.0]]))[0][0] - c_g[0]
-    ry_g = abs(project(np.array([[10.0, 6.0 + 92.0, 0.0]]))[0][1] - c_g[1])
+    rx_g = project(np.array([[10.0 + 73.0, 6.0, 0.0]]))[0][0] - c_g[0]
+    ry_g = abs(project(np.array([[10.0, 6.0 + 73.0, 0.0]]))[0][1] - c_g[1])
     sdraw.ellipse([c_g[0] - rx_g, c_g[1] - ry_g, c_g[0] + rx_g, c_g[1] + ry_g], fill=40)
     c_b = project(np.array([[3.0, 2.0, 0.0]]))[0]
     sdraw.ellipse(
-        [c_b[0] - rx_g * 0.54, c_b[1] - ry_g * 0.54, c_b[0] + rx_g * 0.54, c_b[1] + ry_g * 0.54],
+        [c_b[0] - rx_g * 0.78, c_b[1] - ry_g * 0.78, c_b[0] + rx_g * 0.78, c_b[1] + ry_g * 0.78],
         fill=70,
     )
     shadow_img = shadow_img.filter(ImageFilter.GaussianBlur(radius=26 * SS))
